@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ganesh Dai Academy - Day 1 Scholarship Challenge</title>
+    <!-- External Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.5/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #1a1a3d, #4b0082);
+            overflow-x: hidden;
+            color: #fff;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: clamp(14px, 2.5vw, 16px);
+        }
+        canvas#stars, canvas#particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            opacity: 0.8;
+        }
+        canvas#particles {
+            z-index: -1;
+            opacity: 0.6;
+        }
+        .intro {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeOut 1.5s ease 4s forwards;
+        }
+        .intro-text {
+            font-size: clamp(2rem, 8vw, 4rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            background: linear-gradient(45deg, #ff00ff, #00ffff, #ffcc00, #ff00ff);
+            background-size: 400%;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 20px rgba(255, 0, 255, 0.8);
+            animation: zoomPulse 2s ease-in-out infinite, colorShift 6s linear infinite;
+        }
+        .day-one-badge {
+            margin-top: 20px;
+            font-size: clamp(1.2rem, 4vw, 2rem);
+            font-weight: bold;
+            background: linear-gradient(45deg, #ffcc00, #ff6600);
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 10px rgba(255,204,0,0.5);
+            letter-spacing: 2px;
+        }
+        @keyframes zoomPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        @keyframes colorShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes fadeOut {
+            to { opacity: 0; visibility: hidden; }
+        }
+        .rules-prompt, .name-prompt, .sound-prompt, .spin-container, .subscribe-prompt, .topic-prompt {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s ease;
+        }
+        .rules-prompt.show, .name-prompt.show, .sound-prompt.show, .spin-container.show, .subscribe-prompt.show, .topic-prompt.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        .rules-container, .name-container, .sound-container, .spin-content, .subscribe-container, .topic-container {
+            background: linear-gradient(135deg, rgba(255, 0, 255, 0.2), rgba(0, 255, 255, 0.2));
+            padding: clamp(1rem, 3vw, 2rem);
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+            backdrop-filter: blur(5px);
+            width: min(90%, 400px);
+        }
+        .rules-container h2 {
+            font-size: clamp(1.8rem, 5vw, 2.5rem);
+            margin-bottom: 1rem;
+            color: #00ffff;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.7);
+        }
+        .topic-container h2 {
+            font-size: clamp(1.8rem, 5vw, 2.5rem);
+            color: #ffcc00;
+        }
+        .topic-detail {
+            font-size: clamp(1.2rem, 3vw, 1.5rem);
+            margin: 15px 0;
+            color: #00ffcc;
+        }
+        .rules-container ul {
+            text-align: left;
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            margin-bottom: 1.5rem;
+            padding-left: 1.5rem;
+        }
+        .rules-container li {
+            margin-bottom: 0.5rem;
+        }
+        .name-container h2, .sound-container h2, .subscribe-container h2 {
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            margin-bottom: 1rem;
+        }
+        .name-container input {
+            padding: 0.8rem;
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            border-radius: 10px;
+            border: 2px solid #00ffff;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            outline: none;
+            width: min(80%, 200px);
+        }
+        .name-container button, .sound-container button, .spin-btn, .proceed-btn, .rules-container button, .subscribe-container button, .topic-container button {
+            margin: 1rem;
+            padding: 0.8rem 2rem;
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            transition: all 0.3s ease;
+        }
+        .name-container button:hover, .sound-container button:hover, .spin-btn:hover, .proceed-btn:hover, .rules-container button:hover, .subscribe-container button:hover, .topic-container button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.8);
+        }
+        .quiz-container {
+            position: relative;
+            background: rgba(255, 255, 255, 0.15);
+            padding: clamp(1.5rem, 4vw, 2.5rem);
+            border-radius: 25px;
+            box-shadow: 0 0 40px rgba(255, 0, 255, 0.5);
+            width: min(90%, 750px);
+            animation: slideIn 1s ease;
+            backdrop-filter: blur(8px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        @keyframes slideIn {
+            from { transform: translateY(150px) rotateX(20deg); opacity: 0; }
+            to { transform: translateY(0) rotateX(0); opacity: 1; }
+        }
+        .youtube-link, .subscribe-link {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: clamp(1.2rem, 3vw, 1.6rem);
+            color: #ffcc00;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .youtube-link:hover, .subscribe-link:hover {
+            color: #00ffff;
+            transform: scale(1.1);
+        }
+        .headline {
+            font-size: clamp(1.8rem, 5vw, 2.8rem);
+            text-align: center;
+            margin-bottom: 1rem;
+            color: #00FF00;
+            text-shadow: 0 0 15px rgba(0, 255, 0, 0.7);
+        }
+        .progress-container {
+            margin: 1rem auto;
+            width: 80%;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+        }
+        .progress-bar {
+            height: 20px;
+            background: linear-gradient(90deg, #ff00ff, #00ffff);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        .progress-text, .score-container {
+            text-align: center;
+            margin: 0.5rem 0;
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            color: #fff;
+            text-shadow: 0 0 5px #00ffff;
+        }
+        .timer-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+        .timer {
+            width: 60px;
+            height: 60px;
+            border: 5px solid #ffcc00;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(1.2rem, 3vw, 1.5rem);
+            color: #fff;
+            animation: countdown 15s linear forwards;
+        }
+        .timer.low {
+            animation: countdown 15s linear forwards, pulseTimer 0.5s infinite;
+        }
+        @keyframes countdown {
+            from { border-color: #ffcc00; }
+            to { border-color: transparent; }
+        }
+        @keyframes pulseTimer {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .question {
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            margin-bottom: 2rem;
+            font-weight: 700;
+            color: #FFFF00;
+            text-shadow: 0 0 8px rgba(255, 255, 0, 0.5);
+        }
+        .question.bonus {
+            color: #FFAA00;
+            text-shadow: 0 0 8px rgba(255, 170, 0, 0.7);
+        }
+        .question.revision {
+            color: #00FFFF;
+            text-shadow: 0 0 8px rgba(0, 255, 255, 0.7);
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+        .option {
+            padding: 1.2rem;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            border: 3px solid #00ffff;
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            color: #fff;
+        }
+        .option:hover {
+            transform: translateX(15px) scale(1.1);
+            background: rgba(0, 255, 255, 0.4);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.7);
+        }
+        .option.correct {
+            background: #00ff00;
+            border-color: #00cc00;
+            box-shadow: 0 0 20px #00ff00;
+        }
+        .option.wrong {
+            background: #ff3333;
+            border-color: #cc0000;
+            box-shadow: 0 0 20px #ff3333;
+        }
+        .lifeline-container {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .lifeline-btn {
+            padding: 0.8rem 1.5rem;
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            color: #fff;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: clamp(0.9rem, 2vw, 1rem);
+        }
+        .lifeline-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: linear-gradient(45deg, #666, #999);
+            filter: blur(2px);
+        }
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal.show {
+            display: flex;
+        }
+        .modal-content {
+            background: linear-gradient(135deg, rgba(255, 0, 255, 0.3), rgba(0, 255, 255, 0.3));
+            padding: clamp(1rem, 3vw, 2rem);
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+            width: min(90%, 500px);
+        }
+        .modal-content p {
+            font-size: clamp(1.2rem, 3vw, 1.5rem);
+            color: #fff;
+            margin-bottom: 1rem;
+        }
+        .modal-content button {
+            padding: 0.8rem 2rem;
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            color: #fff;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+        }
+        .description, .motivational-quote {
+            margin-top: 1.5rem;
+            padding: 1.2rem;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+            color: #fff;
+            display: none;
+        }
+        .time-up {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 0, 0, 0.85);
+            padding: 1.5rem;
+            border-radius: 15px;
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            color: #fff;
+            display: none;
+            z-index: 10;
+        }
+        .next-btn, .subscribe-btn, .play-another-btn, .facebook-btn {
+            margin: 1rem auto;
+            padding: 1rem 2rem;
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: clamp(1rem, 2.5vw, 1.3rem);
+            display: block;
+        }
+        .facebook-btn {
+            background: linear-gradient(45deg, #3b5998, #8b9dc3);
+        }
+        .play-another-btn {
+            background: linear-gradient(45deg, #00ff00, #66ff66);
+        }
+        .result, .congrats-message {
+            text-align: center;
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+            color: #fff;
+            margin: 1.5rem 0;
+        }
+        .quote {
+            font-style: italic;
+            color: #ffcc00;
+            margin-top: 1.5rem;
+            font-size: clamp(1rem, 2.5vw, 1.4rem);
+            text-align: center;
+        }
+        .spin-container {
+            flex-direction: column;
+            text-align: center;
+        }
+        .spin-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .wheel {
+            width: min(300px, 80vw);
+            height: min(300px, 80vw);
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            border: 6px solid #e0e0e0;
+            background: conic-gradient(
+                #ff4444 0% 15%, #44ff44 15% 30%, #4444ff 30% 55%,
+                #ffaa44 55% 65%, #aa44ff 65% 100%
+            );
+            transition: transform 4s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+        .wheel::before {
+            content: '';
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 30px solid transparent;
+            border-bottom-color: #e0e0e0;
+        }
+        .wheel-label span {
+            position: absolute;
+            font-size: clamp(0.7rem, 2vw, 0.9rem);
+            font-weight: bold;
+            color: #fff;
+            transform: rotate(var(--angle)) translate(120px) rotate(90deg);
+            text-align: center;
+            width: 80px;
+        }
+        .spin-result {
+            margin: 1rem 0;
+            font-size: clamp(1.2rem, 3vw, 1.5rem);
+            color: #00ffff;
+            min-height: 2rem;
+        }
+        .footer {
+            text-align: center;
+            font-size: clamp(0.7rem, 1.5vw, 0.8rem);
+            color: #fff;
+            margin-top: 2rem;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="stars"></canvas>
+    <canvas id="particles"></canvas>
+    <div class="intro">
+        <div class="intro-text">Ganesh Dai Academy</div>
+        <div class="day-one-badge">🔥 DAY 2 - SCHOLARSHIP CHALLENGE 🔥</div>
+    </div>
+    <div class="rules-prompt" id="rulesPrompt">
+        <div class="rules-container">
+            <h2>Welcome to the Challenge!</h2>
+            <ul>
+                <li>Spin the wheel to determine your quiz type.</li>
+                <li>Answer questions within 15 seconds each.</li>
+                <li>Regular questions: 1 point, Bonus: 3 points.</li>
+                <li>Lifelines (50-50, Poll, Phone) are available for regular questions only.</li>
+                <li>Answer 3 revision questions, get 2 correct in a row to win!</li>
+                <li>Subscribe to our YouTube channel to start.</li>
+            </ul>
+            <button onclick="showNamePrompt()">Start Playing</button>
+        </div>
+    </div>
+    <div class="name-prompt" id="namePrompt">
+        <div class="name-container">
+            <h2>What's Your Name?</h2>
+            <input type="text" id="playerName" placeholder="Enter your name" maxlength="20" aria-label="Player name">
+            <button onclick="validateName()">Next</button>
+        </div>
+    </div>
+    <div class="sound-prompt" id="soundPrompt">
+        <div class="sound-container">
+            <h2>Choose Your Experience</h2>
+            <button onclick="startQuiz(true)">Play with Sound</button>
+            <button onclick="startQuiz(false)">Play without Sound</button>
+        </div>
+    </div>
+    <div class="topic-prompt" id="topicPrompt">
+        <div class="topic-container">
+            <h2>📖 TODAY'S QUIZ</h2>
+            <div class="topic-detail">🔬 SCIENCE</div>
+            <div style="margin: 15px 0; font-size:1rem;">Get ready for Day 2!</div>
+            <button onclick="closeTopicAndShowSpin()">Continue →</button>
+        </div>
+    </div>
+    <div class="spin-container" id="spinWheel" role="dialog" aria-label="Spin wheel">
+        <div class="spin-content">
+            <div class="wheel" id="wheel">
+                <div class="wheel-label">
+                    <span style="--angle: 0deg;">1 Bonus</span>
+                    <span style="--angle: 72deg;">2 Bonus</span>
+                    <span style="--angle: 144deg;">No Bonus</span>
+                    <span style="--angle: 216deg;">No Quiz</span>
+                    <span style="--angle: 288deg;">Simple Quiz</span>
+                </div>
+            </div>
+            <button class="spin-btn" id="spinBtn" aria-label="Spin the wheel">Spin!</button>
+            <div class="spin-result" id="spinResult" aria-live="polite"></div>
+            <button class="proceed-btn" id="proceedBtn" style="display: none;" aria-label="Proceed">Proceed</button>
+        </div>
+    </div>
+    <div class="subscribe-prompt" id="subscribePrompt">
+        <div class="subscribe-container">
+            <h2>Subscribe to Continue!</h2>
+            <p>Please subscribe to our YouTube channel to start the quiz.</p>
+            <a href="https://www.youtube.com/@Genz-Sir" target="_blank" class="youtube-link">Subscribe Now</a>
+            <button onclick="startQuizAfterSubscribe()">I've Subscribed</button>
+        </div>
+    </div>
+    <div class="quiz-container" id="quizContainer" style="display: none;">
+        <audio id="backgroundMusic" loop>
+            <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mp3">
+        </audio>
+        <audio id="clickSound">
+            <source src="https://www.myinstants.com/media/sounds/click.mp3" type="audio/mp3">
+        </audio>
+        <audio id="correctSound">
+            <source src="https://www.myinstants.com/media/sounds/correct.mp3" type="audio/mp3">
+        </audio>
+        <audio id="wrongSound">
+            <source src="https://www.myinstants.com/media/sounds/wrong.mp3" type="audio/mp3">
+        </audio>
+        <audio id="victorySound">
+            <source src="https://www.myinstants.com/media/sounds/victory.mp3" type="audio/mp3">
+        </audio>
+        <audio id="spinSound">
+            <source src="https://freesound.org/data/previews/145/145434_2514848-lq.mp3" type="audio/mp3">
+        </audio>
+    </div>
+    <script>
+        // Canvas animations (identical to original)
+        const starCanvas = document.getElementById('stars');
+        const starCtx = starCanvas.getContext('2d');
+        starCanvas.width = window.innerWidth;
+        starCanvas.height = window.innerHeight;
+        const stars = [];
+        for (let i = 0; i < 100; i++) {
+            stars.push({
+                x: Math.random() * starCanvas.width,
+                y: Math.random() * starCanvas.height,
+                radius: Math.random() * 1.5 + 0.5,
+                opacity: Math.random(),
+                speed: Math.random() * 0.05 + 0.02
+            });
+        }
+        function drawStars() {
+            starCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+            stars.forEach(star => {
+                starCtx.beginPath();
+                starCtx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                starCtx.fillStyle = `rgba(255, 255, 255, ${star.opacity})`;
+                starCtx.fill();
+                star.opacity += star.speed;
+                if (star.opacity > 1 || star.opacity < 0) star.speed *= -1;
+            });
+            requestAnimationFrame(drawStars);
+        }
+        drawStars();
+
+        const particleCanvas = document.getElementById('particles');
+        const particleCtx = particleCanvas.getContext('2d');
+        particleCanvas.width = window.innerWidth;
+        particleCanvas.height = window.innerHeight;
+        const particleArray = [];
+        for (let i = 0; i < 50; i++) {
+            particleArray.push({
+                x: Math.random() * particleCanvas.width,
+                y: Math.random() * particleCanvas.height,
+                radius: Math.random() * 4 + 1,
+                speedX: Math.random() * 2 - 1,
+                speedY: Math.random() * 2 - 1,
+                color: `hsl(${Math.random() * 360}, 100%, 50%)`
+            });
+        }
+        function drawParticles() {
+            particleCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+            particleArray.forEach(particle => {
+                particleCtx.beginPath();
+                particleCtx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+                particleCtx.fillStyle = particle.color;
+                particleCtx.fill();
+                particle.x += particle.speedX;
+                particle.y += particle.speedY;
+                if (particle.x < 0 || particle.x > particleCanvas.width) particle.speedX *= -1;
+                if (particle.y < 0 || particle.y > particleCanvas.height) particle.speedY *= -1;
+            });
+            requestAnimationFrame(drawParticles);
+        }
+        drawParticles();
+
+        // Audio elements
+        const bgMusic = document.getElementById('backgroundMusic');
+        const clickAudio = document.getElementById('clickSound');
+        const correctAudio = document.getElementById('correctSound');
+        const wrongAudio = document.getElementById('wrongSound');
+        const victoryAudio = document.getElementById('victorySound');
+        const spinAudio = document.getElementById('spinSound');
+
+        // State variables
+        let soundEnabled = false;
+        let playerName = '';
+        let currentIndex = 0;
+        let userScore = 0;
+        let totalPossibleScore = 25;
+        let countdownTimer;
+        let pollChart = null;
+        let timePerQuestion = 15;
+        let lifelines = { fifty: false, poll: false, phone: false };
+        let shuffledQuestions = [];
+        let revisionQuestions = [];
+        let isSpinning = false;
+        let spinOutcome = '';
+        let bonusQuestions = 0;
+        let isRevisionPhase = false;
+        let revisionIndex = 0;
+        let hasExtraSpin = true;
+        let consecutiveCorrect = 0;
+        let playedQuestions = [];
+
+        // Audio volume settings
+        bgMusic.volume = 0.1;
+        clickAudio.volume = 1.0;
+        correctAudio.volume = 1.0;
+        wrongAudio.volume = 1.0;
+        victoryAudio.volume = 1.0;
+        spinAudio.volume = 1.0;
+
+        // DOM elements
+        const quizBox = document.getElementById('quizContainer');
+        const elements = {
+            wheel: document.getElementById('wheel'),
+            spinBtn: document.getElementById('spinBtn'),
+            spinResult: document.getElementById('spinResult'),
+            proceedBtn: document.getElementById('proceedBtn'),
+            spinWheel: document.getElementById('spinWheel'),
+            namePrompt: document.getElementById('namePrompt'),
+            playerNameInput: document.getElementById('playerName')
+        };
+
+        // Spin wheel configuration
+        const CONFIG = {
+            SPIN_OUTCOMES: [
+                { name: '1 Bonus Question', probability: 0.15, degrees: 36 },
+                { name: '2 Bonus Questions', probability: 0.15, degrees: 108 },
+                { name: 'No Bonus', probability: 0.25, degrees: 180 },
+                { name: 'No Quiz', probability: 0.10, degrees: 252 },
+                { name: 'Simple Quiz', probability: 0.35, degrees: 324 }
+            ]
+        };
+
+        // Motivational quotes
+        const motivationalQuotes = [
+            "Your knowledge is your ticket to success!",
+            "Master these questions, win the scholarship!",
+            "You're one step closer to your dreams!",
+            "Your hard work is shining through!",
+            "Keep learning, keep achieving!"
+        ];
+
+        // === NEW QUESTION BANK (Science & English as requested) ===
+const questions = [
+    { subject: "Science", question: "The iron box sinks in water because it has _______ density than water.", options: ["Less", "Greater", "Equal", "None"], correct: "Greater", description: "Iron has greater density than water, causing it to sink.", isBonus: false },
+    { subject: "Science", question: "Echo is a phenomenon of:", options: ["Reflection", "Refraction", "Interference", "Polarization"], correct: "Reflection", description: "Echo is caused by the reflection of sound waves.", isBonus: false },
+    { subject: "Science", question: "The recoiling of a gun is based on the phenomenon of:", options: ["Law of conservation of momentum", "Law of conservation of energy", "Law of conservation of angular momentum", "Law of conservation of mass"], correct: "Law of conservation of momentum", description: "Recoil follows conservation of momentum.", isBonus: false },
+    { subject: "Science", question: "At the highest point, total energy of a body is equal to:", options: ["Potential energy", "Kinetic energy", "Sum of both", "0"], correct: "Potential energy", description: "At the highest point, kinetic energy is zero, so total energy equals potential energy.", isBonus: false },
+    { subject: "Science", question: "Sun releases enormous amount of energy by:", options: ["Fusion", "Fission", "Spontaneous combustion", "Explosion"], correct: "Fusion", description: "The Sun releases energy through nuclear fusion of hydrogen into helium.", isBonus: false },
+    { subject: "Science", question: "The SI unit of weight is:", options: ["Kilogram", "Gram", "Newton", "Pound"], correct: "Newton", description: "Weight is a force, so its SI unit is Newton (N).", isBonus: false },
+    { subject: "Science", question: "A sudden fall in barometric height indicates:", options: ["Storm", "Rain", "Cyclone", "Fair weather"], correct: "Storm", description: "A rapid drop in barometric pressure typically indicates an approaching storm.", isBonus: false },
+    { subject: "Science", question: "Colloidal solution can be purified by:", options: ["Washing", "Distillation", "Ordinary filtration", "Dialysis"], correct: "Dialysis", description: "Dialysis is used to purify colloidal solutions by removing impurities.", isBonus: false },
+    { subject: "Science", question: "Gram atomic weight of oxygen is:", options: ["8 gm", "16 gm", "32 gm", "18 gm"], correct: "16 gm", description: "The gram atomic weight of oxygen is 16 grams.", isBonus: false },
+    { subject: "Science", question: "The process of hardening of oils to form solid fats is called:", options: ["Hydrogenation", "Oxidation", "Hydrolysis", "Hydration"], correct: "Hydrogenation", description: "Hydrogenation converts unsaturated oils into saturated solid fats.", isBonus: false },
+    { subject: "Science", question: "General formula of alkenes is:", options: ["CnH2n+2", "CnH2n", "CnH2n-2", "CnH2n+1"], correct: "CnH2n", description: "Alkenes have the general formula CnH2n with one double bond.", isBonus: false },
+    { subject: "Science", question: "Molecular formula of ozone is:", options: ["O3", "O2", "O", "O4"], correct: "O3", description: "Ozone is a triatomic molecule with formula O3.", isBonus: false },
+    { subject: "Science", question: "The blue color of the sky is due to:", options: ["Refraction of blue light", "Reflection of blue sky", "Scattering of blue light", "Absorption of other color"], correct: "Scattering of blue light", description: "Rayleigh scattering of blue light by atmospheric particles makes the sky appear blue.", isBonus: false },
+    { subject: "Science", question: "Malachite is an ore of:", options: ["Mn", "Mg", "Cu", "Zn"], correct: "Cu", description: "Malachite is a copper ore with formula Cu₂CO₃(OH)₂.", isBonus: false },
+    { subject: "Science", question: "Reduction involves the:", options: ["Loss of electrons", "Gain of protons", "Loss of protons", "Gain of electrons"], correct: "Gain of electrons", description: "Reduction is the gain of electrons (OIL RIG: Oxidation Is Loss, Reduction Is Gain).", isBonus: false },
+    { subject: "Science", question: "The following is a normal salt:", options: ["KHCO3", "NaCl", "KOHCl", "Ca(OH)2"], correct: "NaCl", description: "NaCl (sodium chloride) is a normal salt formed by complete neutralization.", isBonus: false },
+    { subject: "Science", question: "Sea weeds are an important source of:", options: ["F", "Cl", "Br", "I"], correct: "I", description: "Seaweeds are rich in iodine (I), essential for thyroid function.", isBonus: false },
+    { subject: "Science", question: "d-block elements are known as:", options: ["Homogenous elements", "Transition elements", "Inner transition elements", "Metalloids"], correct: "Transition elements", description: "d-block elements are called transition elements.", isBonus: false },
+    { subject: "Science", question: "Paramecium moves by:", options: ["Cilia", "Flagella", "Pseudopodia", "Lophopodia"], correct: "Cilia", description: "Paramecium uses tiny hair-like cilia for movement.", isBonus: false },
+    { subject: "Science", question: "'Gout' is characterized by increased level of _______ in blood.", options: ["Cholesterol", "Ketone bodies", "Glucose", "Uric acid"], correct: "Uric acid", description: "Gout is caused by elevated uric acid levels forming crystals in joints.", isBonus: false },
+    { subject: "Science", question: "Deficiency of insulin produces:", options: ["Hyperglycemia", "Goiter", "Diabetes insipidus", "Hypoalbuminemia"], correct: "Hyperglycemia", description: "Lack of insulin leads to high blood sugar (hyperglycemia) and diabetes mellitus.", isBonus: false },
+    { subject: "Science", question: "Which gas turns lime water milky?", options: ["Oxygen", "Nitrogen", "Carbon dioxide", "Hydrogen"], correct: "Carbon dioxide", description: "CO₂ reacts with lime water (Ca(OH)₂) to form milky calcium carbonate.", isBonus: false },
+    { subject: "Science", question: "Which substance is an alkali?", options: ["HCl", "NaOH", "H₂SO₄", "CH₃COOH"], correct: "NaOH", description: "Sodium hydroxide (NaOH) is a strong alkali that dissolves in water to produce OH⁻ ions.", isBonus: false },
+    { subject: "Science", question: "Movement of plant parts in response to chemicals is called:", options: ["Chemotropism", "Thermotropism", "Geotropism", "Phototropism"], correct: "Chemotropism", description: "Chemotropism is growth or movement in response to chemical stimuli.", isBonus: false },
+    { subject: "Science", question: "What is the primary source of energy for Earth's climate system?", options: ["Solar radiation", "Geothermal heat", "Tidal forces", "Nuclear fusion"], correct: "Solar radiation", description: "The Sun's solar radiation drives Earth's climate and weather patterns.", isBonus: false }
+];
+        const bonusQuestionsBank = [
+    { subject: "Bonus Science", question: "Which acid is found in vinegar?", options: ["Sulfuric acid", "Nitric acid", "Acetic acid", "Hydrochloric acid"], correct: "Acetic acid", description: "Vinegar contains acetic acid (CH₃COOH).", isBonus: true },
+    { subject: "Bonus Science", question: "The chemical formula of baking soda is:", options: ["NaHCO₃", "Na₂CO₃", "CaCO₃", "MgCO₃"], correct: "NaHCO₃", description: "Baking soda is sodium bicarbonate (NaHCO₃).", isBonus: true }
+];
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => { clearTimeout(timeout); func(...args); };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // Spin wheel logic (unchanged)
+        function spinWheel() {
+            if (isSpinning) return;
+            isSpinning = true;
+            elements.spinBtn.disabled = true;
+            if (soundEnabled) { spinAudio.play().catch(e=>console.error); clickAudio.play().catch(e=>console.error); }
+            const rand = Math.random();
+            let cumulative = 0;
+            const outcome = CONFIG.SPIN_OUTCOMES.find(o => { cumulative += o.probability; return rand < cumulative; }) || CONFIG.SPIN_OUTCOMES[CONFIG.SPIN_OUTCOMES.length - 1];
+            spinOutcome = outcome.name;
+            const degrees = 360 * 5 + outcome.degrees;
+            elements.wheel.style.transform = `rotate(${degrees}deg)`;
+            setTimeout(() => {
+                elements.spinResult.textContent = `You got: ${spinOutcome}!${spinOutcome === 'No Quiz' && hasExtraSpin ? ' Spin again!' : ''}`;
+                elements.proceedBtn.style.display = 'block';
+                isSpinning = false;
+            }, 4000);
+        }
+
+        function proceedAfterSpin() {
+            if (soundEnabled) clickAudio.play().catch(e=>console.error);
+            if (spinOutcome === 'No Quiz' && hasExtraSpin) {
+                hasExtraSpin = false;
+                elements.wheel.style.transform = 'rotate(0deg)';
+                elements.spinResult.textContent = '';
+                elements.proceedBtn.style.display = 'none';
+                elements.spinBtn.disabled = false;
+                isSpinning = false;
+                return;
+            }
+            elements.spinWheel.classList.remove('show');
+            if (spinOutcome === 'No Quiz') { resetGame(); alert('Bad luck! No quiz this time. Try again!'); return; }
+            document.getElementById('subscribePrompt').classList.add('show');
+        }
+
+        function resetGame() {
+            playerName = ''; userScore = 0; currentIndex = 0; totalPossibleScore = 25; hasExtraSpin = true; isSpinning = false; spinOutcome = ''; bonusQuestions = 0; isRevisionPhase = false; revisionIndex = 0; revisionQuestions = []; consecutiveCorrect = 0; playedQuestions = []; lifelines = { fifty: false, poll: false, phone: false };
+            elements.wheel.style.transform = 'rotate(0)'; elements.spinResult.textContent = ''; elements.proceedBtn.style.display = 'none'; elements.playerNameInput.value = '';
+            document.getElementById('namePrompt').classList.add('show'); document.getElementById('quizContainer').style.display = 'none';
+            if (soundEnabled) { bgMusic.pause(); bgMusic.currentTime = 0; }
+            if (pollChart) { pollChart.destroy(); pollChart = null; }
+        }
+
+        function showNamePrompt() { document.getElementById('rulesPrompt').classList.remove('show'); document.getElementById('namePrompt').classList.add('show'); elements.playerNameInput.focus(); }
+        function validateName() { playerName = elements.playerNameInput.value.trim(); if (playerName.length < 4) { alert('Please enter a name with at least 4 letters.'); return; } document.getElementById('namePrompt').classList.remove('show'); document.getElementById('soundPrompt').classList.add('show'); }
+        function startQuiz(enableSound) {
+            soundEnabled = enableSound;
+            if (!soundEnabled) { bgMusic.muted = true; clickAudio.muted = true; correctAudio.muted = true; wrongAudio.muted = true; victoryAudio.muted = true; spinAudio.muted = true; }
+            document.getElementById('soundPrompt').classList.remove('show');
+            document.getElementById('topicPrompt').classList.add('show');
+        }
+        function closeTopicAndShowSpin() { document.getElementById('topicPrompt').classList.remove('show'); document.getElementById('spinWheel').classList.add('show'); elements.spinBtn.addEventListener('click', spinWheel, { once: true }); elements.proceedBtn.addEventListener('click', proceedAfterSpin, { once: true }); }
+        function startQuizAfterSubscribe() {
+            if (soundEnabled) { clickAudio.play().catch(e=>console.error); bgMusic.play().catch(e=>console.error); }
+            document.getElementById('subscribePrompt').classList.remove('show');
+            bonusQuestions = spinOutcome.includes('1 Bonus Question') ? 1 : spinOutcome.includes('2 Bonus Questions') ? 2 : 0;
+            shuffledQuestions = shuffleArray([...questions.filter(q => !q.isBonus)]).slice(0, 30 - bonusQuestions);
+            if (bonusQuestions > 0) { const bonus = []; for (let i = 0; i < bonusQuestions; i++) { let q = bonusQuestionsBank[i % bonusQuestionsBank.length]; bonus.push({ ...q, isBonus: true }); } shuffledQuestions.push(...bonus); }
+            totalPossibleScore = (shuffledQuestions.filter(q=>!q.isBonus).length * 1) + (shuffledQuestions.filter(q=>q.isBonus).length * 3);
+            initializeQuiz();
+            displayQuestion();
+        }
+
+        // Initialize quiz UI (identical to original structure)
+        let questionText, optionList, answerDescription, motivationalQuote, timeUpBox, correctAnswerText, nextButton, timerDisplay, progressBar, progressText, scoreDisplay;
+        function initializeQuiz() {
+            document.getElementById('quizContainer').style.display = 'block';
+            quizBox.innerHTML = `
+                <a href="https://www.youtube.com/@Genz-Sir" target="_blank" class="youtube-link">YouTube: @Genz-Sir</a>
+                <div class="headline">Ganesh Dai Academy - Day 1 Challenge</div>
+                <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+                <div class="progress-text" id="progressText">Question 1/${shuffledQuestions.length}</div>
+                <div class="score-container" id="scoreDisplay">Score: 0/${totalPossibleScore}</div>
+                <div class="lifeline-container"><button class="lifeline-btn" id="fiftyFifty">50-50</button><button class="lifeline-btn" id="audiencePoll">Audience Poll</button><button class="lifeline-btn" id="phoneFriend">Phone a Friend</button></div>
+                <div class="timer-container"><div class="timer" id="timer">15</div></div>
+                <div id="question" class="question"></div><div id="options" class="options"></div>
+                <div class="description" id="description"></div><div class="motivational-quote" id="motivationalQuote"></div>
+                <div class="time-up" id="timeUp">Time Up!<br>Correct Answer: <span id="correctAnswer"></span></div>
+                <button class="next-btn" id="nextBtn" style="display: none;">Next Question</button>
+                <div class="modal" id="pollModal"><div class="modal-content"><canvas id="pollChart" width="400" height="200"></canvas><button id="closePoll">Close</button></div></div>
+                <div class="modal" id="phoneModal"><div class="modal-content"><p>Calling: Ganesh</p><p id="phoneText"></p><button id="closePhone">Close</button></div></div>
+                <div class="footer">Made by Ganesh Dahal</div>
+            `;
+            questionText = document.getElementById('question'); optionList = document.getElementById('options'); answerDescription = document.getElementById('description'); motivationalQuote = document.getElementById('motivationalQuote'); timeUpBox = document.getElementById('timeUp'); correctAnswerText = document.getElementById('correctAnswer'); nextButton = document.getElementById('nextBtn'); timerDisplay = document.getElementById('timer'); progressBar = document.getElementById('progressBar'); progressText = document.getElementById('progressText'); scoreDisplay = document.getElementById('scoreDisplay');
+            nextButton.addEventListener('click', proceedToNext, { once: true });
+            document.getElementById('fiftyFifty').addEventListener('click', useFiftyFifty, { once: true });
+            document.getElementById('audiencePoll').addEventListener('click', useAudiencePoll, { once: true });
+            document.getElementById('phoneFriend').addEventListener('click', usePhoneFriend, { once: true });
+            document.getElementById('closePoll').addEventListener('click', closePoll, { once: true });
+            document.getElementById('closePhone').addEventListener('click', closePhone, { once: true });
+        }
+
+        // Lifelines, timer, displayQuestion, evaluateAnswer, showTimeUp, proceedToNext, revision, results etc. (Identical to original logic)
+        function useFiftyFifty() { if (lifelines.fifty && !isRevisionPhase && !shuffledQuestions[currentIndex].isBonus) { lifelines.fifty = false; document.getElementById('fiftyFifty').disabled = true; document.getElementById('fiftyFifty').style.filter = 'blur(2px)'; const currentData = shuffledQuestions[currentIndex]; const allOptions = optionList.children; let wrongOptions = Array.from(allOptions).filter(opt => opt.dataset.option !== currentData.correct); wrongOptions = shuffleArray(wrongOptions).slice(0, 2); wrongOptions.forEach(opt => { gsap.to(opt, { opacity: 0, scale: 0, duration: 0.5 }); opt.style.pointerEvents = 'none'; }); } }
+        function useAudiencePoll() { if (lifelines.poll && !isRevisionPhase && !shuffledQuestions[currentIndex].isBonus) { if (soundEnabled) clickAudio.play(); lifelines.poll = false; document.getElementById('audiencePoll').disabled = true; document.getElementById('audiencePoll').style.filter = 'blur(2px)'; document.getElementById('pollModal').classList.add('show'); const ctx = document.getElementById('pollChart').getContext('2d'); const currentData = shuffledQuestions[currentIndex]; const allOptions = optionList.children; const displayOptions = Array.from(allOptions).map(opt => opt.dataset.option); const correctIndex = displayOptions.indexOf(currentData.correct); const data = displayOptions.map((_, index) => index === correctIndex ? 60 : 40 / (displayOptions.length - 1)); if (pollChart) pollChart.destroy(); pollChart = new Chart(ctx, { type: 'bar', data: { labels: ['A','B','C','D'].slice(0, displayOptions.length), datasets: [{ label: 'Audience Votes (%)', data: data, backgroundColor: ['#00FFFF','#FF00FF','#FFFF00','#00FF00'], borderColor: ['#00CCCC','#CC00CC','#CCCC00','#00CC00'], borderWidth: 2 }] }, options: { scales: { y: { beginAtZero: true, max: 100 }, x: { title: { display: true, text: 'Options' } } }, plugins: { legend: { labels: { color: '#fff' } } } } }); } }
+        function usePhoneFriend() { if (lifelines.phone && !isRevisionPhase && !shuffledQuestions[currentIndex].isBonus) { if (soundEnabled) clickAudio.play(); lifelines.phone = false; document.getElementById('phoneFriend').disabled = true; document.getElementById('phoneFriend').style.filter = 'blur(2px)'; document.getElementById('phoneModal').classList.add('show'); const currentData = shuffledQuestions[currentIndex]; document.getElementById('phoneText').textContent = `Personally, I think the answer might be ${currentData.correct}.`; } }
+        function closePoll() { document.getElementById('pollModal').classList.remove('show'); if (pollChart) { pollChart.destroy(); pollChart = null; } }
+        function closePhone() { document.getElementById('phoneModal').classList.remove('show'); }
+        function startCountdown() { let timeLeft = timePerQuestion; timerDisplay.textContent = timeLeft; countdownTimer = setInterval(() => { timeLeft--; timerDisplay.textContent = timeLeft; if (timeLeft <= 5) timerDisplay.classList.add('low'); else timerDisplay.classList.remove('low'); if (timeLeft <= 0) { clearInterval(countdownTimer); showTimeUp(); } }, 1000); }
+        function updateProgressAndScore() { if (isRevisionPhase) { progressText.textContent = `Revision Question ${revisionIndex + 1}/3`; scoreDisplay.textContent = `Score: ${userScore}/${totalPossibleScore}`; } else { const progressPercentage = ((currentIndex + 1) / shuffledQuestions.length) * 100; gsap.to(progressBar, { width: progressPercentage + '%', duration: 0.8, ease: 'power2.out' }); progressText.textContent = `Question ${currentIndex + 1}/${shuffledQuestions.length}`; scoreDisplay.textContent = `Score: ${userScore}/${totalPossibleScore}`; gsap.to(scoreDisplay, { scale: 1.1, duration: 0.2, yoyo: true, repeat: 1 }); } }
+        function displayQuestion() { clearInterval(countdownTimer); timeUpBox.style.display = 'none'; document.getElementById('pollModal').classList.remove('show'); document.getElementById('phoneModal').classList.remove('show'); if (pollChart) { pollChart.destroy(); pollChart = null; } timePerQuestion = 15; questionText.classList.remove('bonus', 'revision'); let currentData; if (isRevisionPhase) { currentData = revisionQuestions[revisionIndex]; questionText.textContent = `[Revision] ${currentData.subject}: ${currentData.question}`; questionText.classList.add('revision'); } else { currentData = shuffledQuestions[currentIndex]; questionText.textContent = currentData.isBonus ? `[Bonus] ${currentData.subject}: ${currentData.question}` : `[${currentData.subject}] ${currentData.question}`; if (currentData.isBonus) questionText.classList.add('bonus'); } startCountdown(); optionList.innerHTML = ''; answerDescription.style.display = 'none'; answerDescription.textContent = ''; motivationalQuote.style.display = 'none'; motivationalQuote.textContent = ''; const shuffledOptions = shuffleArray([...currentData.options]); const optionLabels = ['A', 'B', 'C', 'D']; shuffledOptions.forEach((option, index) => { const optionDiv = document.createElement('div'); optionDiv.classList.add('option'); optionDiv.textContent = `${optionLabels[index]}. ${option}`; optionDiv.dataset.option = option; optionDiv.setAttribute('tabindex', '0'); const debouncedEvaluate = debounce(() => { if (soundEnabled) clickAudio.play(); optionDiv.classList.add('clicked'); setTimeout(() => evaluateAnswer(option), 200); }, 200); optionDiv.addEventListener('click', debouncedEvaluate, { once: true }); optionDiv.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { debouncedEvaluate(); } }, { once: true }); optionList.appendChild(optionDiv); }); updateProgressAndScore(); nextButton.style.display = 'none'; lifelines = { fifty: true, poll: true, phone: true }; document.getElementById('fiftyFifty').disabled = (currentData.isBonus || isRevisionPhase); document.getElementById('audiencePoll').disabled = (currentData.isBonus || isRevisionPhase); document.getElementById('phoneFriend').disabled = (currentData.isBonus || isRevisionPhase); }
+        function evaluateAnswer(choice) { clearInterval(countdownTimer); timerDisplay.classList.remove('low'); timeUpBox.style.display = 'none'; const currentData = isRevisionPhase ? revisionQuestions[revisionIndex] : shuffledQuestions[currentIndex]; const allOptions = optionList.children; for (let opt of allOptions) { opt.style.pointerEvents = 'none'; opt.classList.remove('clicked'); if (opt.dataset.option === currentData.correct) { opt.classList.add('correct'); gsap.to(opt, { scale: 1.1, duration: 0.3, yoyo: true, repeat: 1 }); } else if (opt.dataset.option === choice) { opt.classList.add('wrong'); gsap.to(opt, { x: 10, duration: 0.1, yoyo: true, repeat: 5 }); } } if (choice === currentData.correct) { if (!isRevisionPhase) userScore += currentData.isBonus ? 3 : 1; playedQuestions.push(currentData); consecutiveCorrect++; if (soundEnabled) correctAudio.play(); const randomQuote = motivationalQuotes[Math.floor(Math.random() * motivationalQuotes.length)]; motivationalQuote.textContent = randomQuote; motivationalQuote.style.display = 'block'; } else { consecutiveCorrect = 0; if (soundEnabled) wrongAudio.play(); } answerDescription.textContent = currentData.description; answerDescription.style.display = 'block'; nextButton.style.display = 'block'; nextButton.addEventListener('click', proceedToNext, { once: true }); updateProgressAndScore(); }
+        function showTimeUp() { const currentData = isRevisionPhase ? revisionQuestions[revisionIndex] : shuffledQuestions[currentIndex]; const allOptions = optionList.children; for (let opt of allOptions) { opt.style.pointerEvents = 'none'; if (opt.dataset.option === currentData.correct) { opt.classList.add('correct'); gsap.to(opt, { scale: 1.1, duration: 0.3, yoyo: true, repeat: 1 }); } } timeUpBox.textContent = `Time Up! Correct Answer: ${currentData.correct}`; timeUpBox.style.display = 'block'; answerDescription.textContent = currentData.description; answerDescription.style.display = 'block'; nextButton.style.display = 'block'; nextButton.addEventListener('click', proceedToNext, { once: true }); if (soundEnabled) wrongAudio.play(); consecutiveCorrect = 0; }
+        function showMidQuizPrompt() { quizBox.innerHTML = `<a href="https://www.youtube.com/@Genz-Sir" target="_blank" class="youtube-link">YouTube: @Genz-Sir</a><div class="headline">Loving the Ganesh Dai Academy Challenge, ${playerName}?</div><div class="score-container">Current Score: ${userScore}/${totalPossibleScore}</div><div class="subscribe-container"><p>Subscribe to our channel for more epic quizzes!</p><a href="https://youtu.be/zBPKgdviVPY?si=mNFPEXcA13T_p8Tb" class="subscribe-link" target="_blank">Click Here</a></div><button class="next-btn" id="continueBtn">Continue Quiz</button><div class="footer">Made by Ganesh Dahal</div>`; document.getElementById('continueBtn').addEventListener('click', resumeQuiz, { once: true }); }
+        function resumeQuiz() { initializeQuiz(); displayQuestion(); }
+        function selectRevisionQuestions() { revisionQuestions = []; const availableQuestions = playedQuestions.length >= 3 ? shuffleArray([...playedQuestions]).slice(0, 3) : shuffleArray([...playedQuestions]); for (let i = 0; i < 3; i++) { if (availableQuestions.length === 0) break; revisionQuestions.push({ ...availableQuestions[i % availableQuestions.length], isRevision: true }); } revisionIndex = 0; isRevisionPhase = true; consecutiveCorrect = 0; }
+        function proceedToNext() { if (isRevisionPhase) { revisionIndex++; if (consecutiveCorrect >= 2) { isRevisionPhase = false; displayResults(); } else if (revisionIndex < revisionQuestions.length) { quizBox.style.animation = 'none'; void quizBox.offsetWidth; quizBox.style.animation = 'slideIn 1s ease'; displayQuestion(); } else { const newQuestion = playedQuestions.filter(q => !revisionQuestions.some(r => r.question === q.question))[0]; if (newQuestion) { revisionQuestions.push({ ...newQuestion, isRevision: true }); quizBox.style.animation = 'none'; void quizBox.offsetWidth; quizBox.style.animation = 'slideIn 1s ease'; displayQuestion(); } else { isRevisionPhase = false; displayResults(); } } } else { currentIndex++; if (currentIndex === Math.floor(shuffledQuestions.length/2)) { showMidQuizPrompt(); } else if (currentIndex < shuffledQuestions.length) { quizBox.style.animation = 'none'; void quizBox.offsetWidth; quizBox.style.animation = 'slideIn 1s ease'; displayQuestion(); } else { selectRevisionQuestions(); quizBox.style.animation = 'none'; void quizBox.offsetWidth; quizBox.style.animation = 'slideIn 1s ease'; displayQuestion(); } } }
+        function displayResults() { if (soundEnabled && consecutiveCorrect >= 2) victoryAudio.play(); const isWinner = consecutiveCorrect >= 2; quizBox.innerHTML = `<a href="https://www.youtube.com/@Genz-Sir" target="_blank" class="youtube-link">YouTube: @Genz-Sir</a><div class="headline">${isWinner ? 'Congratulations' : 'Nice Try'}, ${playerName}!</div>${isWinner ? `<div class="result">Your Score: ${userScore}/${totalPossibleScore} (${((userScore / totalPossibleScore) * 100).toFixed(2)}%)</div>` : ''}<div class="congrats-message">${isWinner ? 'You passed the revision phase! Claim your scholarship!' : 'You didn’t pass the revision phase. Try again!'}</div><div class="quote">"Knowledge is power. Keep learning!"</div><a href="https://ganeshdahal-hue.github.io/todayquiz/" class="play-another-btn" target="_blank">Play Another</a><a href="https://www.facebook.com/Genzsir/" class="facebook-btn" target="_blank">Share on Facebook</a><div class="footer">Made by Ganesh Dahal</div>`; if (isWinner) { confetti({ particleCount: 200, spread: 70, origin: { y: 0.6 } }); } }
+        setTimeout(() => { document.getElementById('rulesPrompt').classList.add('show'); }, 4500);
+    </script>
+</body>
+</html>
